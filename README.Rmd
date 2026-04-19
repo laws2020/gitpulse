@@ -19,7 +19,7 @@ a serverless Shiny app. Nobody has packaged this workflow — until now.
 
 ```r
 # Development version
-remotes::install_github("your-org/gitpulse")
+remotes::install_github("laws2020/gitpulse")
 ```
 
 ## The 5-minute dashboard
@@ -60,19 +60,19 @@ pulse_deploy("gitpulse", preview = TRUE)
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  GitHub Actions (scheduled daily)                        │
-│                                                          │
-│  pulse_prefetch() ──► data/repo_clones.json           │
+│  GitHub Actions (scheduled daily)                       │
+│                                                         │
+│  pulse_prefetch() ──► data/repo_clones.json             │
 │                    ──► data/repo_issues.json            │
 │                    ──► data/repo_cran_daily.json        │
-│                                                          │
-│  pulse_deploy()  ──► docs/ (Shinylive bundle)         │
+│                                                         │
+│  pulse_deploy()  ──► docs/ (Shinylive bundle)           │
 └──────────────────────────────┬──────────────────────────┘
                                │ git push
                                ▼
 ┌─────────────────────────────────────────────────────────┐
-│  GitHub Pages (static hosting, free, unlimited)          │
-│                                                          │
+│  GitHub Pages (static hosting, free, unlimited)         │
+│                                                         │
 │  Shinylive app reads local JSON — no server, no auth    │
 │  https://your-org.github.io/openafrR-dashboard/         │
 └─────────────────────────────────────────────────────────┘

@@ -1,3 +1,4 @@
+
 # gitpulse <img src="man/figures/logo.png" align="right" height="139" />
 
 > The missing glue between GitHub’s API, local Git history, CRAN
@@ -20,105 +21,61 @@ this workflow — until now.
 
 ## Installation
 
-    # Development version
-    remotes::install_github("your-org/gitpulse")
+``` r
+# Development version
+remotes::install_github("laws2020/gitpulse")
+```
 
 ## The 5-minute dashboard
 
-    library(gitpulse)
+``` r
+library(gitpulse)
 
-    # 1. Scaffold everything (run once)
-    pulse_init("your-org/openafrR", pkg_name = "openafrR")
+# 1. Scaffold everything (run once)
+pulse_init("your-org/openafrR", pkg_name = "openafrR")
 
-    # 2. Pre-fetch data snapshots (also runs automatically via GitHub Actions)
-    pulse_prefetch("your-org/openafrR", outdir = "gitpulse/data")
+# 2. Pre-fetch data snapshots (also runs automatically via GitHub Actions)
+pulse_prefetch("your-org/openafrR", outdir = "gitpulse/data")
 
-    # 3. Preview locally
-    pulse_deploy("gitpulse", preview = TRUE)
+# 3. Preview locally
+pulse_deploy("gitpulse", preview = TRUE)
 
-    # 4. Push to GitHub → live at https://your-org.github.io/openafrR-dashboard
+# 4. Push to GitHub → live at https://your-org.github.io/openafrR-dashboard
+```
 
 ## Core functions
 
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Function</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>pulse_get(repo, endpoint)</code></td>
-<td>Fetch any GitHub endpoint as a tidy tibble</td>
-</tr>
-<tr class="even">
-<td><code>pulse_cached(endpoint, ...)</code></td>
-<td>Cache any <code>gh::gh()</code> call to avoid rate limits</td>
-</tr>
-<tr class="odd">
-<td><code>pulse_cache_clear()</code></td>
-<td>Clear the local cache</td>
-</tr>
-<tr class="even">
-<td><code>pulse_collect(repo)</code></td>
-<td>All metrics from all sources in one call</td>
-</tr>
-<tr class="odd">
-<td><code>pulse_prefetch(repos, outdir)</code></td>
-<td>Write static JSON snapshots for Shinylive</td>
-</tr>
-<tr class="even">
-<td><code>pulse_read(repo, endpoint)</code></td>
-<td>Read a pre-fetched snapshot back into a tibble</td>
-</tr>
-<tr class="odd">
-<td><code>pulse_init(repo)</code></td>
-<td>Scaffold a complete dashboard + GitHub Actions workflow</td>
-</tr>
-<tr class="even">
-<td><code>pulse_deploy(app_dir)</code></td>
-<td>Export Shinylive bundle and deploy to GitHub Pages</td>
-</tr>
-<tr class="odd">
-<td><code>pulse_audit(app_file)</code></td>
-<td>Check WebAssembly compatibility of your app’s dependencies</td>
-</tr>
-<tr class="even">
-<td><code>pulse_timeline(repo, local_path)</code></td>
-<td>Cross-reference Git commits × GitHub issues</td>
-</tr>
-<tr class="odd">
-<td><code>pulse_issue_time(repo)</code></td>
-<td>Median days from issue open → close</td>
-</tr>
-<tr class="even">
-<td><code>pulse_velocity(repo)</code></td>
-<td>Weekly/monthly commit and PR cadence</td>
-</tr>
-</tbody>
-</table>
+| Function                           | What it does                                               |
+|------------------------------------|------------------------------------------------------------|
+| `pulse_get(repo, endpoint)`        | Fetch any GitHub endpoint as a tidy tibble                 |
+| `pulse_cached(endpoint, ...)`      | Cache any `gh::gh()` call to avoid rate limits             |
+| `pulse_cache_clear()`              | Clear the local cache                                      |
+| `pulse_collect(repo)`              | All metrics from all sources in one call                   |
+| `pulse_prefetch(repos, outdir)`    | Write static JSON snapshots for Shinylive                  |
+| `pulse_read(repo, endpoint)`       | Read a pre-fetched snapshot back into a tibble             |
+| `pulse_init(repo)`                 | Scaffold a complete dashboard + GitHub Actions workflow    |
+| `pulse_deploy(app_dir)`            | Export Shinylive bundle and deploy to GitHub Pages         |
+| `pulse_audit(app_file)`            | Check WebAssembly compatibility of your app’s dependencies |
+| `pulse_timeline(repo, local_path)` | Cross-reference Git commits × GitHub issues                |
+| `pulse_issue_time(repo)`           | Median days from issue open → close                        |
+| `pulse_velocity(repo)`             | Weekly/monthly commit and PR cadence                       |
 
 ## The architecture
 
     ┌─────────────────────────────────────────────────────────┐
-    │  GitHub Actions (scheduled daily)                        │
-    │                                                          │
-    │  pulse_prefetch() ──► data/repo_clones.json           │
+    │  GitHub Actions (scheduled daily)                       │
+    │                                                         │
+    │  pulse_prefetch() ──► data/repo_clones.json             │
     │                    ──► data/repo_issues.json            │
     │                    ──► data/repo_cran_daily.json        │
-    │                                                          │
-    │  pulse_deploy()  ──► docs/ (Shinylive bundle)         │
+    │                                                         │
+    │  pulse_deploy()  ──► docs/ (Shinylive bundle)           │
     └──────────────────────────────┬──────────────────────────┘
                                    │ git push
                                    ▼
     ┌─────────────────────────────────────────────────────────┐
-    │  GitHub Pages (static hosting, free, unlimited)          │
-    │                                                          │
+    │  GitHub Pages (static hosting, free, unlimited)         │
+    │                                                         │
     │  Shinylive app reads local JSON — no server, no auth    │
     │  https://your-org.github.io/openafrR-dashboard/         │
     └─────────────────────────────────────────────────────────┘
@@ -128,16 +85,16 @@ this workflow — until now.
 `gh` is a minimal client — it returns raw R lists and has no caching, no
 tidy output, and no Shinylive compatibility layer. `gitpulse` adds:
 
--   **Tidy output** — every endpoint returns a tibble with consistent
-    column names and correct types
--   **Caching** — disk-based cache with configurable TTL prevents
-    rate-limit burnout
--   **Shinylive bridge** — the prefetch/read pattern solves
-    authenticated API calls in serverless apps
--   **Multi-source fusion** — combines GitHub traffic + CRAN downloads +
-    local Git history
--   **One-command scaffold** — from zero to live dashboard in one
-    function call
+- **Tidy output** — every endpoint returns a tibble with consistent
+  column names and correct types
+- **Caching** — disk-based cache with configurable TTL prevents
+  rate-limit burnout
+- **Shinylive bridge** — the prefetch/read pattern solves authenticated
+  API calls in serverless apps
+- **Multi-source fusion** — combines GitHub traffic + CRAN downloads +
+  local Git history
+- **One-command scaffold** — from zero to live dashboard in one function
+  call
 
 ## Contributing
 
