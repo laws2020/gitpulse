@@ -1,2 +1,6 @@
 ^gitpulse\.Rproj$
 ^\.Rproj\.user$
+^\.github$
+^\.github/workflows/gitpulse-deploy\.yml$
+^README\.Rmd$
+^LICENSE\.md$
